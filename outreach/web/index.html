@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Чат с клиентом</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+<style>
+  /* Цвета берём из темы Telegram (--tg-theme-*), запасные: для светлой и тёмной темы. */
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg-2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+    --text: var(--tg-theme-text-color, #16171a);
+    --hint: var(--tg-theme-hint-color, #6f737b);
+    --accent: var(--tg-theme-button-color, #2f7cf6);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --danger: var(--tg-theme-destructive-text-color, #d93f3f);
+    --line: color-mix(in srgb, var(--text) 9%, transparent);
+    --bubble-in: var(--bg-2);
+    --bubble-out: var(--accent);
+    --ease: cubic-bezier(.32, .72, 0, 1);
+    --r-bubble: 18px;
+    --r-card: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.tg) {
+      --bg: #17181c; --bg-2: #22242a; --text: #eceef2; --hint: #9a9ea8;
+      --accent: #4a8ff8; --accent-text: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+  body {
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    height: var(--tg-viewport-stable-height, 100dvh);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .app > * { flex: none; min-width: 0; }
+  .app > .feed { flex: 1 1 auto; min-height: 0; }
+
+  /* --- шапка --- */
+  .head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: center;
+    padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .head > div { min-width: 0; }
+  /* на телефоне кнопка YouGile отдельной строкой под названием, шапка не шире экрана */
+  @media (max-width: 520px) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .head .pill { justify-self: start; }
+  }
+  .head h1 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.25;
+             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head .sub { margin-top: 2px; color: var(--hint); font-size: 13px;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head .sub a { color: var(--accent); text-decoration: none; }
+
+  .pill {
+    appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
+    border-radius: 999px; background: var(--accent); color: var(--accent-text);
+    transition: transform .25s var(--ease), opacity .25s var(--ease);
+    white-space: nowrap;
+  }
+  .pill:active { transform: scale(.97); }
+  .pill[disabled] { opacity: .55; cursor: default; }
+  .pill.quiet { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .pill i { font-size: 18px; }
+
+  /* --- полоса состояния --- */
+  .state {
+    margin: 10px 12px 0; padding: 12px 14px; border-radius: var(--r-card); background: var(--bg-2);
+    display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: 14px;
+  }
+  .state[hidden] { display: none; }
+  .state p { margin: 0; }
+  .state .muted { color: var(--hint); font-size: 13px; margin-top: 2px; }
+
+  /* --- лента --- */
+  .feed { overflow-y: auto; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 4px;
+          overscroll-behavior: contain; }
+  .day { align-self: center; margin: 10px 0 6px; padding: 3px 10px; border-radius: 999px;
+         font-size: 12px; color: var(--hint); background: var(--bg-2); }
+  .msg { max-width: min(82%, 560px); display: flex; flex-direction: column; }
+  .msg.in { align-self: flex-start; }
+  .msg.mine { align-self: flex-end; }
+  .bubble { padding: 8px 12px 6px; border-radius: var(--r-bubble); white-space: pre-wrap;
+            word-wrap: break-word; overflow-wrap: anywhere; }
+  .in .bubble { background: var(--bubble-in); border-bottom-left-radius: 6px; }
+  .mine .bubble { background: var(--bubble-out); color: var(--accent-text); border-bottom-right-radius: 6px; }
+  .meta { font-size: 11px; color: var(--hint); margin: 3px 6px 6px; }
+  .mine .meta { text-align: right; }
+  .msg.new { animation: rise .32s var(--ease) both; }
+  .msg.pending .bubble { opacity: .6; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .empty { margin: auto; text-align: center; color: var(--hint); padding: 24px; max-width: 300px; }
+  .empty i { font-size: 34px; display: block; margin-bottom: 8px; }
+
+  /* скелет загрузки */
+  .sk { border-radius: var(--r-bubble); background: var(--bg-2); height: 54px; animation: pulse 1.4s var(--ease) infinite; }
+  .sk.l { width: 66%; } .sk.r { width: 54%; align-self: flex-end; height: 40px; }
+  @keyframes pulse { 50% { opacity: .5; } }
+
+  /* --- поле ввода --- */
+  .compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: end;
+             padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+             background: var(--bg); }
+  .compose label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  textarea {
+    width: 100%; resize: none; max-height: 140px; min-height: 40px; padding: 10px 14px;
+    border-radius: 20px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+    font: inherit; line-height: 1.35; outline: none;
+  }
+  textarea::placeholder { color: var(--hint); }
+  textarea:focus-visible { border-color: var(--accent); }
+  .send { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .send i { font-size: 20px; }
+  .note { grid-column: 1 / -1; font-size: 12px; color: var(--hint); padding: 0 6px; }
+  .note[hidden] { display: none; }
+
+  /* --- уведомление --- */
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+           padding: 12px 14px; border-radius: var(--r-card); background: var(--text); color: var(--bg);
+           font-size: 14px; opacity: 0; transform: translateY(8px); pointer-events: none;
+           transition: opacity .25s var(--ease), transform .25s var(--ease); }
+  .toast.show { opacity: 1; transform: none; }
+
+  .fatal { display: grid; place-content: center; text-align: center; padding: 32px; color: var(--hint);
+           height: 100dvh; gap: 8px; }
+  .fatal i { font-size: 40px; color: var(--text); }
+  .fatal b { color: var(--text); font-size: 17px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .msg.new, .sk { animation: none; }
+    .pill, .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="head">
+    <div>
+      <h1 id="title">Загружаем заявку…</h1>
+      <div class="sub" id="sub">&nbsp;</div>
+    </div>
+    <button class="pill quiet" id="yg" hidden><i class="ph-light ph-kanban"></i><span>Отправить в YouGile</span></button>
+  </header>
+
+  <section class="state" id="state" hidden>
+    <div><p id="stateText"></p><p class="muted" id="stateHint"></p></div>
+    <button class="pill" id="claim" hidden>Забрать</button>
+  </section>
+
+  <main class="feed" id="feed" aria-live="polite">
+    <div class="sk l"></div><div class="sk r"></div><div class="sk l"></div>
+  </main>
+
+  <form class="compose" id="compose">
+    <label for="text">Сообщение клиенту</label>
+    <textarea id="text" rows="1" placeholder="Сообщение клиенту" disabled></textarea>
+    <button class="pill send" id="send" type="submit" aria-label="Отправить" disabled><i class="ph-light ph-paper-plane-right"></i></button>
+    <div class="note" id="note" hidden></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.initData) { document.documentElement.classList.add("tg"); tg.ready(); tg.expand(); }
+
+  const $ = (id) => document.getElementById(id);
+  const leadId = (() => {
+    const p = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (p && p.startsWith("lead_")) return p.slice(5);
+    return new URLSearchParams(location.search).get("lead");
+  })();
+
+  let view = null, lastId = 0, sending = false, timer = null;
+
+  function fatal(text, icon = "ph-chat-circle-slash") {
+    document.body.innerHTML = `<div class="fatal"><i class="ph-light ${icon}"></i><b>Чат недоступен</b><span></span></div>`;
+    document.querySelector(".fatal span").textContent = text;
+  }
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: { "X-Telegram-Init-Data": (tg && tg.initData) || "", "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || "Что-то пошло не так. Попробуйте ещё раз."); e.status = res.status; throw e; }
+    return data;
+  }
+
+  function toast(text) {
+    const t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+  const haptic = (kind) => tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind);
+
+  const dayFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
+  const timeFmt = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  function dayLabel(d) {
+    const today = new Date(); const y = new Date(); y.setDate(today.getDate() - 1);
+    if (d.toDateString() === today.toDateString()) return "Сегодня";
+    if (d.toDateString() === y.toDateString()) return "Вчера";
+    return dayFmt.format(d);
+  }
+  const WHO = { out: "Первое сообщение", auto: "Автоответ", manager: "" };
+
+  let lastDay = "";
+  function addMessage(m, animate) {
+    const feed = $("feed");
+    const d = new Date(m.at);
+    const label = dayLabel(d);
+    if (label !== lastDay) {
+      lastDay = label;
+      const sep = document.createElement("div"); sep.className = "day"; sep.textContent = label;
+      feed.appendChild(sep);
+    }
+    const mine = m.dir !== "in";
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + (mine ? "mine" : "in") + (animate ? " new" : "");
+    wrap.dataset.id = m.id;
+    const b = document.createElement("div"); b.className = "bubble"; b.textContent = m.text;
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = [WHO[m.dir] || "", timeFmt.format(d)].filter(Boolean).join(", ");
+    wrap.append(b, meta);
+    feed.appendChild(wrap);
+    lastId = Math.max(lastId, m.id);
+  }
+  function scrollDown() { const f = $("feed"); f.scrollTop = f.scrollHeight; }
+
+  function render() {
+    const v = view;
+    $("title").textContent = v.company.name;
+    const sub = $("sub"); sub.textContent = "";
+    const parts = [];
+    if (v.contact.name) parts.push(document.createTextNode(v.contact.name));
+    if (v.contact.username) {
+      const a = document.createElement("a"); a.href = "https://t.me/" + v.contact.username;
+      a.textContent = "@" + v.contact.username; a.target = "_blank"; parts.push(a);
+    } else if (v.contact.phone) parts.push(document.createTextNode(v.contact.phone));
+    if (v.company.city) parts.push(document.createTextNode(v.company.city));
+    parts.forEach((p, i) => { if (i) sub.append(", "); sub.append(p); });
+    if (!parts.length) sub.textContent = "Клиент из рассылки";
+
+    // состояние заявки
+    const st = $("state"), claim = $("claim");
+    claim.hidden = true; st.hidden = true;
+    if (v.can_claim) {
+      st.hidden = false; claim.hidden = false;
+      $("stateText").textContent = "Заявку ещё никто не забрал.";
+      $("stateHint").textContent = "Заберите её, чтобы писать клиенту.";
+    } else if (!v.mine) {
+      st.hidden = false;
+      $("stateText").textContent = v.manager ? `Заявку ведёт ${v.manager}.` : "Заявка закрыта.";
+      $("stateHint").textContent = "Писать клиенту может только тот, кто её забрал.";
+    }
+
+    // YouGile
+    const yg = $("yg");
+    yg.hidden = !(v.mine && v.yougile_ready) && !v.yougile_task_id;
+    if (v.yougile_task_id) {
+      yg.disabled = true; yg.querySelector("span").textContent = "Сделка в YouGile";
+      yg.querySelector("i").className = "ph-light ph-check-circle";
+    }
+
+    // поле ввода
+    const canWrite = v.can_write;
+    $("text").disabled = !canWrite; $("send").disabled = !canWrite;
+    const note = $("note");
+    note.hidden = !canWrite || !v.sender;
+    if (canWrite && v.sender) note.textContent = `Сообщения уходят клиенту от аккаунта ${v.sender}.`;
+  }
+
+  function renderFeed() {
+    const feed = $("feed"); feed.innerHTML = ""; lastDay = ""; lastId = 0;
+    if (!view.messages.length) {
+      feed.innerHTML = '<div class="empty"><i class="ph-light ph-chats-circle"></i>Сообщений пока нет.</div>';
+      return;
+    }
+    view.messages.forEach((m) => addMessage(m, false));
+    requestAnimationFrame(scrollDown);
+  }
+
+  async function load() {
+    if (!leadId) return fatal("Откройте чат кнопкой «Чат с клиентом» в заявке.");
+    if (!tg || !tg.initData) return fatal("Откройте чат из Telegram: кнопка «Чат с клиентом» в заявке.");
+    try {
+      view = await api("api/lead?id=" + encodeURIComponent(leadId));
+    } catch (e) { return fatal(e.message); }
+    render(); renderFeed();
+    poll();
+  }
+
+  async function poll() {
+    clearTimeout(timer);
+    try {
+      const r = await api(`api/messages?id=${encodeURIComponent(leadId)}&after=${lastId}`);
+      if (r.messages.length) {
+        const feed = $("feed"); const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+        if (feed.querySelector(".empty")) feed.innerHTML = "";
+        r.messages.forEach((m) => { if (!feed.querySelector(`[data-id="${m.id}"]`)) addMessage(m, true); });
+        if (atBottom) scrollDown();
+        if (r.messages.some((m) => m.dir === "in")) haptic("success");
+      }
+      if (r.state !== view.state || r.mine !== view.mine || r.manager !== view.manager) {
+        view = await api("api/lead?id=" + encodeURIComponent(leadId)); render();
+      }
+    } catch (e) { /* сеть моргнула, попробуем на следующем круге */ }
+    timer = setTimeout(poll, document.hidden ? 8000 : 2500);
+  }
+
+  // отправка
+  const ta = $("text");
+  ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; });
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); $("compose").requestSubmit(); }
+  });
+  $("compose").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = ta.value.trim();
+    if (!text || sending || !view.can_write) return;
+    sending = true; $("send").disabled = true;
+    try {
+      const r = await api("api/send", { id: leadId, text });
+      ta.value = ""; ta.style.height = "auto";
+      const feed = $("feed"); if (feed.querySelector(".empty")) feed.innerHTML = "";
+      if (!feed.querySelector(`[data-id="${r.message.id}"]`)) addMessage(r.message, true);
+      scrollDown(); haptic("success");
+    } catch (err) { toast(err.message); haptic("error"); }
+    finally { sending = false; $("send").disabled = !view.can_write; ta.focus(); }
+  });
+
+  // забрать заявку прямо из чата
+  $("claim").addEventListener("click", async () => {
+    const b = $("claim"); b.disabled = true;
+    try { view = await api("api/claim", { id: leadId }); render(); haptic("success"); toast("Заявка ваша."); }
+    catch (err) { toast(err.message); haptic("error"); view = await api("api/lead?id=" + encodeURIComponent(leadId)); render(); }
+    finally { b.disabled = false; }
+  });
+
+  // сделка в YouGile
+  $("yg").addEventListener("click", async () => {
+    const b = $("yg"); if (b.disabled) return;
+    b.disabled = true; b.querySelector("span").textContent = "Создаём сделку…";
+    try {
+      const r = await api("api/yougile", { id: leadId });
+      view.yougile_task_id = r.task_id; render(); haptic("success");
+      toast(r.already ? "Сделка уже есть в YouGile." : `Сделка создана в YouGile${r.column ? ", колонка «" + r.column + "»" : ""}.`);
+    } catch (err) {
+      b.disabled = false; b.querySelector("span").textContent = "Отправить в YouGile";
+      toast(err.message); haptic("error");
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && view) poll(); });
+  load();
+})();
+</script>
+</body>
+</html>

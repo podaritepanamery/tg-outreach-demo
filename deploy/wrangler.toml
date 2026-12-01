@@ -1,0 +1,5 @@
+# Посредник к Gemini API на Cloudflare Workers. Деплой: см. gemini-relay.js
+name = "gemini-relay"
+main = "gemini-relay.js"
+compatibility_date = "2026-10-01"
+workers_dev = true

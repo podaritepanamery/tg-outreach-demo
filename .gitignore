@@ -1,0 +1,16 @@
+# секреты и сессии Telegram — никогда в git
+.env
+*.session
+*.session-journal
+sessions/
+data/
+# окружение
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+deploy/wrangler.local.toml
+.wrangler/
+deploy/.wrangler/
+.env.*
+!.env.example

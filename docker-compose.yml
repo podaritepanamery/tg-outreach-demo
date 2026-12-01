@@ -1,0 +1,23 @@
+services:
+  tg-outreach:
+    build: .
+    image: tg-outreach:latest
+    container_name: tg-outreach
+    restart: unless-stopped
+    env_file: .env
+    # мини-приложение «Чат с клиентом» — только для nginx на этом же сервере
+    ports:
+      - "127.0.0.1:8770:8770"
+    environment:
+      # база Подбора на том же сервере, только чтение
+      PODBOR_DB: /podbor/leads.db
+      # Telegram и Gemini в России недоступны: через туннель в Амстердам (ru-tunnel).
+      # Telethon берёт TELEGRAM_PROXY, Gemini (httpx) — HTTPS_PROXY; YouGile и база Подбора — напрямую.
+      TELEGRAM_PROXY: http://172.17.0.1:3128
+      HTTPS_PROXY: http://172.17.0.1:3128
+      NO_PROXY: 127.0.0.1,localhost,yougile.com,example.com
+    volumes:
+      - ./data:/app/data
+      - ./sessions:/app/sessions
+      - /opt/podbor-kompanii/data:/podbor:ro
+    mem_limit: 200m

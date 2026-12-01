@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 720" width="1800" height="720" role="img"><title>Работа менеджера с ботом</title><desc>План менеджера: уведомление, забрать лида, карточка в YouGile, диалог в боте, итог</desc><style>
+svg{font-family:Inter,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.bg{fill:#FAFAF7}
+.card{fill:#fff;stroke:#D9D6CE;stroke-width:1.5}
+.tile-grey{fill:#fff;stroke:#BDBAB1;stroke-width:1.5}
+.tile-green{fill:#F1FAF5;stroke:#1F8A5B;stroke-width:1.8}
+.panel{fill:#F2F0EA;stroke:#D9D6CE;stroke-width:1.5}
+.badge{fill:#2F5BEA}
+.badge-t{fill:#fff;font-size:17px;font-weight:700}
+.h1{fill:#1B1B18;font-size:32px;font-weight:700}
+.sub{fill:#6B6A63;font-size:16px}
+.ttl{fill:#1B1B18;font-size:19px;font-weight:700}
+.tt{fill:#1B1B18;font-size:17px;font-weight:700}
+.b{fill:#2A2A26;font-size:15px}
+.s{fill:#2A2A26;font-size:14px}
+.mut{fill:#6B6A63;font-size:14px}
+.pg{fill:#DFF3E8}.pg-t{fill:#17724B}
+.pa{fill:#FBEFD3}.pa-t{fill:#8A5A00}
+.pn{fill:#ECEBE6}.pn-t{fill:#5C5B55}
+.pb{fill:#DEE7FD}.pb-t{fill:#2447B8}
+.pt{font-size:13px;font-weight:700}
+.arrow{stroke:#8A8880;stroke-width:2;fill:none}
+.arrow-g{stroke:#1F8A5B;stroke-width:2.2;fill:none}
+.ah{stroke:#8A8880;stroke-width:1.8;fill:none}
+.ahg{stroke:#1F8A5B;stroke-width:1.8;fill:none}
+.lbl-g{fill:#17724B;font-size:14px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg{fill:#15161A}
+.card{fill:#1E2026;stroke:#353842}
+.tile-grey{fill:#1E2026;stroke:#4A4D58}
+.tile-green{fill:#16261F;stroke:#2FA876}
+.panel{fill:#1A1C21;stroke:#353842}
+.h1,.ttl,.tt{fill:#F2F2EE}
+.b,.s{fill:#D8D8D2}
+.sub,.mut{fill:#9A9A93}
+.pg{fill:#1B3A2B}.pg-t{fill:#7FD6A8}
+.pa{fill:#3D3012}.pa-t{fill:#E8BD5A}
+.pn{fill:#2C2E35}.pn-t{fill:#A9A9A2}
+.pb{fill:#1E2A52}.pb-t{fill:#8FADFF}
+.arrow,.ah{stroke:#8F9099}
+.lbl-g{fill:#7FD6A8}
+}
+</style><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 5L1 9" class="ah"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 5L1 9" class="ahg"/></marker></defs><rect width="1800" height="720" class="bg"/><text x="40" y="64" class="h1">Работа менеджера с ботом</text><text x="40" y="96" class="sub">Один раз: открыть бота и нажать /start, иначе уведомления не придут. Дальше один и тот же цикл на каждого лида.</text><text x="1310" y="64" text-anchor="end" class="mut">Кто действует:</text><rect x="1330" y="46" width="56" height="26" rx="13" class="pb"/><text x="1358.0" y="64" text-anchor="middle" class="pt pb-t">Бот</text><rect x="1396" y="46" width="104" height="26" rx="13" class="pg"/><text x="1448.0" y="64" text-anchor="middle" class="pt pg-t">Менеджер</text><rect x="15" y="136" width="330" height="250" rx="16" class="card"/><circle cx="49" cy="172" r="17" class="badge"/><text x="49" y="178" text-anchor="middle" class="badge-t">1</text><text x="77" y="179" class="ttl">Уведомление</text><rect x="35" y="202" width="56" height="26" rx="13" class="pb"/><text x="63.0" y="220" text-anchor="middle" class="pt pb-t">Бот</text><text x="37" y="260" class="b">Бот присылает компанию, рейтинг,</text><text x="37" y="284" class="b">ответ лида и причину от ИИ.</text><text x="37" y="308" class="b">Метка: горячий, тёплый</text><text x="37" y="332" class="b">или «под вопросом».</text><line x1="349" y1="261" x2="371" y2="261" class="arrow" marker-end="url(#a)"/><rect x="375" y="136" width="330" height="250" rx="16" class="card"/><circle cx="409" cy="172" r="17" class="badge"/><text x="409" y="178" text-anchor="middle" class="badge-t">2</text><text x="437" y="179" class="ttl">Забрать</text><rect x="395" y="202" width="104" height="26" rx="13" class="pg"/><text x="447.0" y="220" text-anchor="middle" class="pt pg-t">Менеджер</text><text x="397" y="260" class="b">Нажать «Забрать». Кто первый</text><text x="397" y="284" class="b">нажал, тот и взял: остальным</text><text x="397" y="308" class="b">бот пишет «забрал Имя».</text><text x="397" y="332" class="b">Не взяли за 15 минут — бот</text><text x="397" y="356" class="b">напомнит всем и руководителю.</text><line x1="709" y1="261" x2="731" y2="261" class="arrow" marker-end="url(#a)"/><rect x="735" y="136" width="330" height="250" rx="16" class="card"/><circle cx="769" cy="172" r="17" class="badge"/><text x="769" y="178" text-anchor="middle" class="badge-t">3</text><text x="797" y="179" class="ttl">Карточка</text><rect x="755" y="202" width="56" height="26" rx="13" class="pb"/><text x="783.0" y="220" text-anchor="middle" class="pt pb-t">Бот</text><text x="757" y="260" class="b">Сделка в YouGile создаётся сама</text><text x="757" y="284" class="b">и назначается на менеджера.</text><text x="757" y="308" class="b">Заводить ничего вручную</text><text x="757" y="332" class="b">не нужно.</text><line x1="1069" y1="261" x2="1091" y2="261" class="arrow" marker-end="url(#a)"/><rect x="1095" y="136" width="330" height="250" rx="16" class="card"/><circle cx="1129" cy="172" r="17" class="badge"/><text x="1129" y="178" text-anchor="middle" class="badge-t">4</text><text x="1157" y="179" class="ttl">Диалог</text><rect x="1115" y="202" width="104" height="26" rx="13" class="pg"/><text x="1167.0" y="220" text-anchor="middle" class="pt pg-t">Менеджер</text><text x="1117" y="260" class="b">Пишем лиду прямо в боте. Текст</text><text x="1117" y="284" class="b">уходит с аккаунта-отправителя,</text><text x="1117" y="308" class="b">лид видит того же человека.</text><line x1="1429" y1="261" x2="1451" y2="261" class="arrow" marker-end="url(#a)"/><rect x="1455" y="136" width="330" height="250" rx="16" class="card"/><circle cx="1489" cy="172" r="17" class="badge"/><text x="1489" y="178" text-anchor="middle" class="badge-t">5</text><text x="1517" y="179" class="ttl">Итог</text><rect x="1475" y="202" width="104" height="26" rx="13" class="pg"/><text x="1527.0" y="220" text-anchor="middle" class="pt pg-t">Менеджер</text><text x="1477" y="260" class="b">Нажать одну из кнопок:</text><text x="1477" y="284" class="b">«Встреча», «Напомнить»</text><text x="1477" y="308" class="b">или «Не лид».</text><path d="M1620 386 V430 H900" class="arrow"/><line x1="900" y1="430" x2="900" y2="470" class="arrow" marker-end="url(#a)"/><line x1="1260" y1="430" x2="1260" y2="470" class="arrow" marker-end="url(#a)"/><line x1="1620" y1="430" x2="1620" y2="470" class="arrow" marker-end="url(#a)"/><rect x="735" y="474" width="330" height="110" rx="14" class="tile-green"/><text x="753" y="508" class="tt">Встреча назначена</text><text x="753" y="536" class="s">Сделка уходит в следующую</text><text x="753" y="558" class="s">колонку YouGile.</text><rect x="1095" y="474" width="330" height="110" rx="14" class="tile-grey"/><text x="1113" y="508" class="tt">Нужно время</text><text x="1113" y="536" class="s">Выбрать дату: бот напомнит</text><text x="1113" y="558" class="s">и вернёт лида в работу.</text><rect x="1455" y="474" width="330" height="110" rx="14" class="tile-grey"/><text x="1473" y="508" class="tt">Не интересно</text><text x="1473" y="536" class="s">Лид в стоп-лист, диалог</text><text x="1473" y="558" class="s">идёт в примеры для ИИ.</text><rect x="15" y="430" width="690" height="230" rx="16" class="panel"/><text x="40" y="470" class="tt">Правила</text><text x="40" y="504" class="b">• Первый ответ лиду — в течение 15 минут после «Забрать».</text><text x="40" y="530" class="b">• Цену называем только на созвоне.</text><text x="40" y="556" class="b">• Личный Telegram не используем: лид общается</text><text x="54" y="582" class="b">с одним и тем же человеком.</text><text x="40" y="608" class="b">• Лид «под вопросом»: читаем весь диалог, не только</text><text x="54" y="634" class="b">последнее сообщение.</text><text x="40" y="700" class="mut">Кнопки «Встреча», «Напомнить», «Не лид» и срок 15 минут — предложение. Бот ещё не написан.</text></svg>
