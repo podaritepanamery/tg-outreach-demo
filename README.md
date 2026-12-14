@@ -1,5 +1,7 @@
 # tg-outreach
 
+[![CI](https://github.com/podaritepanamery/tg-outreach-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/podaritepanamery/tg-outreach-demo/actions/workflows/ci.yml)
+
 > **Демо-копия для портфолио.** Код рабочего проекта без истории коммитов, секретов, сессий Telegram и базы. Домены, имена, номера телефонов и @username в тестах и примерах заменены на вымышленные. Ключи задаются в `.env` по образцу `.env.example`. Тесты: `python -m pytest` (65 проверок, сеть не нужна).
 
 Рассылка в Telegram по базе «Подбора компаний» с передачей заинтересованных лидов менеджерам.
